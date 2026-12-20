@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-papel font-sans text-tinta antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-sello ring-offset-2 ring-offset-papel;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .contenedor {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .titulo-display {
+    @apply font-display font-bold tracking-tight;
+  }
+
+  .dato-numerico {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,27 @@
+# Dependencias y salidas de build
+node_modules/
+dist/
+
+# Reportes de cobertura (unitaria y E2E)
+coverage/
+coverage-e2e/
+.nyc_output/
+
+# Artefactos de Cypress
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
+# Entorno y archivos de trabajo locales
+.env*
+AGENTS.md
+opencode.json
+
+# Markdown: solo README.md se versiona
+*.md
+!README.md
+
+# Sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*
