@@ -1,0 +1,20 @@
+{
+  "all": true,
+  "include": ["src/**/*.js", "src/**/*.jsx"],
+  "exclude": [
+    "src/main.jsx",
+    "src/mocks/**",
+    "src/test/**",
+    "src/**/*.test.js",
+    "src/**/*.test.jsx"
+  ],
+  "extension": [".js", ".jsx"],
+  "parserPlugins": ["jsx"],
+  "reporter": ["text", "text-summary", "html", "lcov"],
+  "report-dir": "coverage-e2e",
+  "temp-dir": ".nyc_output",
+  "statements": 50,
+  "branches": 50,
+  "functions": 50,
+  "lines": 50
+}
