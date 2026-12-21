@@ -35,7 +35,6 @@ Permite consultar quién tiene cada libro en préstamo y explorar el catálogo f
 | `vite-plugin-istanbul` | 6.0.2 | Instrumentación de código **solo** en modo `e2e` |
 | `@cypress/code-coverage` | **4.1.3** | Recolección y reporte de cobertura E2E (requiere v4 por Cypress 16) |
 | `nyc` | 18.0.0 | Merge y reporte HTML/LCOV/text de la cobertura E2E |
-| `gh-pages` | 6.3.0 | Publicación del build en la rama `gh-pages` para GitHub Pages |
 
 **Notas de versiones:**
 - **Vitest 3.2.4**: se actualizó desde 2.1.9 para mantener compatibilidad con Vite 5 y un mejor manejo de globals; el proyecto sigue fijado en **Vite 5.4.21**.
@@ -101,7 +100,7 @@ La dirección visual evita el cliché "madera + serif + sepia" y se apoya en la 
 - `AppLayout` = `Navbar` + `<Outlet />` + pie de solo lectura.
 - `Navbar` usa `Link` para la marca y `NavLink` para `Préstamos` y `Catálogo` (importados desde `react-router`, nunca `<a href>`).
 - `App.jsx` anida `Provider` (Redux) → `ApolloProvider` → `BrowserRouter` → `RutasApp`.
-- `BrowserRouter` usa `basename={BASE_URL}`: en desarrollo la base es `/` y en GitHub Pages es `/biblioteca-cristian-torres-PFY2202/`, de modo que las rutas, `Link`/`NavLink` y los enlaces profundos funcionan igual en ambos entornos.
+- `BrowserRouter` usa `basename={BASE_URL}`, de modo que las rutas, `Link`/`NavLink` y los enlaces profundos funcionan igual si la app se sirve desde la raíz o desde un subdirectorio.
 
 ---
 
@@ -260,7 +259,6 @@ cypress/
    ├─ commands.js
    └─ e2e.js
 scripts/
-├─ build-pages.mjs         ← build con base del repo + 404.html + .nojekyll
 └─ e2e.mjs                 ← runner: limpia cobertura, levanta dev:e2e, corre Cypress
 cypress.config.js
 .nycrc.json
@@ -424,8 +422,6 @@ npx cypress verify
 |---|---|
 | `npm run dev` | Levanta la app en desarrollo con Vite (`http://localhost:5173`). MSW se inicia antes de montar React. |
 | `npm run build` | Build de producción en `dist/`; **no** incluye instrumentación de Istanbul ni `__coverage__`. |
-| `npm run build:pages` | Build para GitHub Pages con base `/biblioteca-cristian-torres-PFY2202/`; genera además `404.html` y `.nojekyll` en `dist/`. |
-| `npm run deploy` | Ejecuta `build:pages` y publica `dist/` en la rama `gh-pages` remota (sin historial acumulado). |
 | `npm run preview` | Sirve el build de producción localmente. |
 | `npm run test` | Ejecuta la suite unitaria completa con Vitest (`vitest run`). |
 | `npm run test:watch` | Vitest en modo watch. |
@@ -450,26 +446,6 @@ Flujo sugerido: entrar a `/`, ver los préstamos agrupados → ir a **Catálogo*
 
 ---
 
-## Publicación en GitHub Pages
-
-Sitio publicado: **https://cristianjtm.github.io/biblioteca-cristian-torres-PFY2202/**
-
-```bash
-npm run deploy   # build:pages + publicación en la rama gh-pages
-```
-
-`scripts/build-pages.mjs` prepara el sitio para servir bajo el subdirectorio del repositorio:
-1. Ejecuta `vite build --base /biblioteca-cristian-torres-PFY2202/` para que los assets, las fuentes, `mockServiceWorker.js`, las llamadas REST y GraphQL resuelvan bajo el subpath. El `base` puede sobreescribirse con `PAGES_BASE=/otro/ npm run build:pages`.
-2. Copia `dist/index.html` a `dist/404.html`: GitHub Pages sirve ese archivo para rutas desconocidas y la SPA arranca igual (un enlace profundo como `/catalogo` o un refresh no rompen la navegación).
-3. Escribe `dist/.nojekyll` para que Jekyll no procese el build.
-4. `gh-pages -d dist --dotfiles --no-history -b gh-pages` publica `dist/` en la rama `gh-pages` remota (rama de un solo commit, sin build acumulado). `dist/` sigue ignorado en `main`.
-
-`App.jsx` usa `basename={BASE_URL}` para que el mismo código funcione en desarrollo (`/`) y en Pages (`/biblioteca-cristian-torres-PFY2202/`). El Service Worker de MSW se registra bajo `${BASE_URL}mockServiceWorker.js` y su scope cubre el subdirectorio del sitio, por lo que el backend mock sigue funcionando en el deploy.
-
-**Configuración de GitHub (una sola vez):** en el repositorio, **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` → `/ (root)` → Save**. La rama `gh-pages` la crea/actualiza `npm run deploy`.
-
----
-
 ## Decisiones técnicas y lecciones aplicadas
 
 - **React Router v7** se importa desde `react-router` (no `react-router-dom`); la navegación interna usa `Link`/`NavLink`.
@@ -488,6 +464,5 @@ npm run deploy   # build:pages + publicación en la rama gh-pages
 ## Notas finales
 
 - `public/mockServiceWorker.js` se versiona y no está en `.gitignore`.
-- La rama `gh-pages` contiene únicamente el build estático publicado (`index.html`, `404.html`, `mockServiceWorker.js`, assets y fuentes); el código fuente y las pruebas viven en `main`.
 - Reportes y artefactos (`coverage/`, `coverage-e2e/`, `.nyc_output/`, `cypress/videos/`, `cypress/screenshots/`, `cypress/downloads/`) se generan localmente y están ignorados.
 - Las fuentes autoalojadas de Fontsource están bajo SIL Open Font License 1.1.
